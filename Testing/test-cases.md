@@ -1,0 +1,45 @@
+# DairyCart - Test Cases
+
+## 1. Product Availability
+
+| Test ID | Test Scenario | Expected Result |
+|---|---|---|
+| TC01 | Open DairyCart | All products should be displayed |
+| TC02 | Check Milk stock | 10 units should be available |
+| TC03 | Check Curd stock | 8 units should be available |
+| TC04 | Check Butter stock | 5 units should be available |
+| TC05 | Check Oil stock | Should display Out of Stock |
+
+## 2. Shopping Cart
+
+| Test ID | Test Scenario | Expected Result |
+|---|---|---|
+| TC06 | Add Milk to cart | Cart quantity increases by 1 |
+| TC07 | Add Curd to cart | Curd stock decreases by 1 |
+| TC08 | Add multiple products | All selected products appear in cart |
+| TC09 | Increase quantity using + | Quantity increases by 1 |
+| TC10 | Decrease quantity using - | Quantity decreases by 1 |
+
+## 3. Stock Management
+
+| Test ID | Test Scenario | Expected Result |
+|---|---|---|
+| TC11 | Add products until stock reaches zero | Stock displays 0 |
+| TC12 | Add product when stock is zero | Error message is displayed |
+| TC13 | Check Add to Cart button at zero stock | Button becomes disabled |
+
+## 4. Price Calculation
+
+| Test ID | Test Scenario | Expected Result |
+|---|---|---|
+| TC14 | Add Milk and Curd | Total should be ₹75 |
+| TC15 | Increase product quantity | Total price updates correctly |
+| TC16 | Remove product using - | Total price decreases correctly |
+
+## 5. Checkout
+
+| Test ID | Test Scenario | Expected Result |
+|---|---|---|
+| TC17 | Checkout with empty cart | Empty cart warning appears |
+| TC18 | Checkout with products | Order placed successfully message appears |
+| TC19 | After checkout | Cart becomes empty and stock resets |

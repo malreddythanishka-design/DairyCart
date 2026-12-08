@@ -1,0 +1,139 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background: #f4f7f2;
+    color: #333;
+}
+
+header {
+    background: #28744a;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 32px;
+}
+
+.cart {
+    background: white;
+    color: #28744a;
+    display: inline-block;
+    padding: 12px 25px;
+    border-radius: 25px;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+main {
+    padding: 25px;
+}
+
+h2 {
+    text-align: center;
+    color: #28744a;
+}
+
+.subtitle {
+    text-align: center;
+    color: #777;
+}
+
+.products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 20px;
+    max-width: 1000px;
+    margin: 30px auto;
+}
+
+.product {
+    background: white;
+    padding: 22px;
+    text-align: center;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px #ddd;
+}
+
+.product h3 {
+    color: #28744a;
+}
+
+.product p {
+    color: #666;
+}
+
+button {
+    background: #28744a;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #185333;
+}
+
+button:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+}
+
+.in-stock {
+    color: green !important;
+    font-weight: bold;
+}
+
+.out-of-stock {
+    color: red !important;
+    font-weight: bold;
+}
+
+.cart-section {
+    background: white;
+    max-width: 650px;
+    margin: 40px auto;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px #ddd;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.cart-item button {
+    padding: 6px 11px;
+}
+
+footer {
+    background: #28744a;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}
+
+@media (max-width: 600px) {
+    main {
+        padding: 12px;
+    }
+
+    .cart-item {
+        flex-wrap: wrap;
+    }
+}
