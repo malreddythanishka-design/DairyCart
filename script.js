@@ -1,3 +1,4 @@
+
 let cart = {};
 
 let products = {
@@ -13,9 +14,30 @@ let products = {
     oil: { name: "Oil", price: 180, stock: 0, originalStock: 0 }
 };
 
-// Add product to cart
-function addToCart(name, price, id) {
+// LOAD SAVED STOCK FROM LOCAL STORAGE
+let savedStock = JSON.parse(localStorage.getItem("dairyStock"));
 
+if (savedStock) {
+    for (let id in products) {
+        if (savedStock[id] !== undefined) {
+            products[id].stock = savedStock[id];
+        }
+    }
+}
+
+// SAVE STOCK TO LOCAL STORAGE
+function saveStock() {
+    let stockData = {};
+
+    for (let id in products) {
+        stockData[id] = products[id].stock;
+    }
+
+    localStorage.setItem("dairyStock", JSON.stringify(stockData));
+}
+
+// ADD PRODUCT TO CART
+function addToCart(name, price, id) {
     let product = products[id];
 
     if (product.stock <= 0) {
@@ -24,25 +46,20 @@ function addToCart(name, price, id) {
     }
 
     if (!cart[id]) {
-        cart[id] = {
-            name: name,
-            price: price,
-            quantity: 0
-        };
+        cart[id] = { name: name, price: price, quantity: 0 };
     }
 
     cart[id].quantity++;
     product.stock--;
 
+    saveStock();
     updateStock(id);
     updateCart();
 }
 
-// Update stock
+// UPDATE STOCK DISPLAY
 function updateStock(id) {
-
     let product = products[id];
-
     let stockElement = document.getElementById("stock-" + id);
     let statusElement = document.getElementById("status-" + id);
 
@@ -63,9 +80,8 @@ function updateStock(id) {
     }
 }
 
-// Update cart display
+// UPDATE CART DISPLAY
 function updateCart() {
-
     let cartItems = document.getElementById("cart-items");
     let totalElement = document.getElementById("total");
     let countElement = document.getElementById("cart-count");
@@ -80,7 +96,6 @@ function updateCart() {
     }
 
     for (let id in cart) {
-
         let item = cart[id];
 
         total += item.price * item.quantity;
@@ -92,9 +107,7 @@ function updateCart() {
 
                 <div>
                     <button onclick="changeQuantity('${id}', -1)">−</button>
-
                     <span>${item.quantity}</span>
-
                     <button onclick="changeQuantity('${id}', 1)">+</button>
                 </div>
 
@@ -107,13 +120,11 @@ function updateCart() {
     countElement.textContent = count;
 }
 
-// Increase or decrease quantity
+// INCREASE OR DECREASE QUANTITY
 function changeQuantity(id, change) {
-
     let product = products[id];
 
     if (change === 1) {
-
         if (product.stock <= 0) {
             alert("Sorry! No more stock available.");
             return;
@@ -123,7 +134,6 @@ function changeQuantity(id, change) {
         product.stock--;
 
     } else {
-
         cart[id].quantity--;
         product.stock++;
 
@@ -132,30 +142,23 @@ function changeQuantity(id, change) {
         }
     }
 
+    saveStock();
     updateStock(id);
     updateCart();
 }
 
-// Search products
+// SEARCH PRODUCTS
 function searchProducts() {
-
-    let input = document.getElementById("searchInput")
-        .value.toLowerCase().trim();
-
+    let input = document.getElementById("searchInput").value.toLowerCase().trim();
     let cards = document.querySelectorAll(".product");
-
     let found = 0;
 
     cards.forEach(function(card) {
-
-        let name = card.querySelector("h3")
-            .textContent.toLowerCase();
-
+        let name = card.querySelector("h3").textContent.toLowerCase();
         let category = card.dataset.category;
 
         let categoryMatches =
-            selectedCategory === "all" ||
-            category === selectedCategory;
+            selectedCategory === "all" || category === selectedCategory;
 
         let searchMatches = name.includes(input);
 
@@ -170,28 +173,21 @@ function searchProducts() {
     showNoResults(found);
 }
 
-// Category filtering
+// CATEGORY FILTERING
 let selectedCategory = "all";
 
 function filterCategory(category) {
-
     selectedCategory = category;
 
     let cards = document.querySelectorAll(".product");
-
-    let input = document.getElementById("searchInput")
-        .value.toLowerCase().trim();
-
+    let input = document.getElementById("searchInput").value.toLowerCase().trim();
     let found = 0;
 
     cards.forEach(function(card) {
-
-        let name = card.querySelector("h3")
-            .textContent.toLowerCase();
+        let name = card.querySelector("h3").textContent.toLowerCase();
 
         let categoryMatches =
-            category === "all" ||
-            card.dataset.category === category;
+            category === "all" || card.dataset.category === category;
 
         let searchMatches = name.includes(input);
 
@@ -206,13 +202,11 @@ function filterCategory(category) {
     showNoResults(found);
 }
 
-// Show message when no products match
+// SHOW MESSAGE WHEN NO PRODUCTS MATCH
 function showNoResults(found) {
-
     let noResults = document.getElementById("noResults");
 
     if (!noResults) {
-
         noResults = document.createElement("p");
         noResults.id = "noResults";
         noResults.style.textAlign = "center";
@@ -230,9 +224,8 @@ function showNoResults(found) {
     }
 }
 
-// Checkout
+// CHECKOUT
 function checkout() {
-
     if (Object.keys(cart).length === 0) {
         alert("Your cart is empty!");
         return;
@@ -240,17 +233,13 @@ function checkout() {
 
     alert("Thank you! Your order has been placed successfully.");
 
-    for (let id in cart) {
-        products[id].stock = products[id].originalStock;
-        updateStock(id);
-    }
-
+    // Clear cart but keep reduced stock
     cart = {};
 
     updateCart();
 }
 
-// Initialize stock display
+// INITIALIZE STOCK DISPLAY
 for (let id in products) {
     updateStock(id);
 }
