@@ -7,83 +7,139 @@
     <title>DairyCart - Fresh Products</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
 <header>
     <h1>🥛 DairyCart</h1>
     <p>Fresh Dairy & Natural Products</p>
-
     <div class="cart">
         🛒 My Cart: <span id="cart-count">0</span>
     </div>
 </header>
 
 <main>
-
     <h2>Our Products</h2>
     <p class="subtitle">Freshness delivered to your doorstep!</p>
 
+    <!-- Search -->
+    <div class="search-box">
+        <input type="text" id="searchInput"
+            placeholder="Search products..."
+            oninput="searchProducts()">
+        <button onclick="searchProducts()">Search</button>
+    </div>
+
+    <!-- Categories -->
+    <div class="categories">
+        <button onclick="filterCategory('all')">All</button>
+        <button onclick="filterCategory('dairy')">Dairy</button>
+        <button onclick="filterCategory('beverages')">Beverages</button>
+        <button onclick="filterCategory('oils')">Oils</button>
+    </div>
+
+    <!-- Products -->
     <div class="products">
 
-        <div class="product">
-            <h3>🥛 Fresh Milk</h3>
+        <div class="product" data-category="dairy">
+            <img src="milk.jpg" alt="Fresh Milk" class="product-image">
+            <h3>🥛 Milk</h3>
             <p>500 ml</p>
             <h3>₹35</h3>
             <p>Available: <span id="stock-milk">10</span></p>
             <p id="status-milk">In Stock</p>
-            <button onclick="addToCart('Milk', 35, 'milk')">
-                Add to Cart
-            </button>
+            <button onclick="addToCart('Milk',35,'milk')">Add to Cart</button>
         </div>
 
-        <div class="product">
-            <h3>🥣 Fresh Curd</h3>
+        <div class="product" data-category="dairy">
+            <img src="curd.jpg" alt="Fresh Curd" class="product-image">
+            <h3>🥣 Curd</h3>
             <p>500 g</p>
             <h3>₹40</h3>
             <p>Available: <span id="stock-curd">8</span></p>
             <p id="status-curd">In Stock</p>
-            <button onclick="addToCart('Curd', 40, 'curd')">
-                Add to Cart
-            </button>
+            <button onclick="addToCart('Curd',40,'curd')">Add to Cart</button>
         </div>
 
-        <div class="product">
+        <div class="product" data-category="dairy">
             <h3>🧈 Butter</h3>
             <p>100 g</p>
             <h3>₹55</h3>
             <p>Available: <span id="stock-butter">5</span></p>
             <p id="status-butter">In Stock</p>
-            <button onclick="addToCart('Butter', 55, 'butter')">
-                Add to Cart
-            </button>
+            <button onclick="addToCart('Butter',55,'butter')">Add to Cart</button>
         </div>
 
-        <div class="product">
-            <h3>🛢️ Cold Pressed Oil</h3>
+        <div class="product" data-category="dairy">
+            <h3>🧀 Fresh Paneer</h3>
+            <p>200 g</p>
+            <h3>₹90</h3>
+            <p>Available: <span id="stock-paneer">12</span></p>
+            <p id="status-paneer">In Stock</p>
+            <button onclick="addToCart('Paneer',90,'paneer')">Add to Cart</button>
+        </div>
+
+        <div class="product" data-category="dairy">
+            <h3>🧀 Cheese</h3>
+            <p>200 g</p>
+            <h3>₹120</h3>
+            <p>Available: <span id="stock-cheese">10</span></p>
+            <p id="status-cheese">In Stock</p>
+            <button onclick="addToCart('Cheese',120,'cheese')">Add to Cart</button>
+        </div>
+
+        <div class="product" data-category="dairy">
+            <h3>🧈 Pure Ghee</h3>
+            <p>500 ml</p>
+            <h3>₹280</h3>
+            <p>Available: <span id="stock-ghee">6</span></p>
+            <p id="status-ghee">In Stock</p>
+            <button onclick="addToCart('Ghee',280,'ghee')">Add to Cart</button>
+        </div>
+
+        <div class="product" data-category="beverages">
+            <h3>🥛 Sweet Lassi</h3>
+            <p>250 ml</p>
+            <h3>₹30</h3>
+            <p>Available: <span id="stock-lassi">15</span></p>
+            <p id="status-lassi">In Stock</p>
+            <button onclick="addToCart('Lassi',30,'lassi')">Add to Cart</button>
+        </div>
+
+        <div class="product" data-category="beverages">
+            <h3>🥛 Buttermilk</h3>
+            <p>500 ml</p>
+            <h3>₹25</h3>
+            <p>Available: <span id="stock-buttermilk">20</span></p>
+            <p id="status-buttermilk">In Stock</p>
+            <button onclick="addToCart('Buttermilk',25,'buttermilk')">Add to Cart</button>
+        </div>
+
+        <div class="product" data-category="dairy">
+            <h3>🥣 Greek Yogurt</h3>
+            <p>400 g</p>
+            <h3>₹100</h3>
+            <p>Available: <span id="stock-yogurt">8</span></p>
+            <p id="status-yogurt">In Stock</p>
+            <button onclick="addToCart('Yogurt',100,'yogurt')">Add to Cart</button>
+        </div>
+
+        <div class="product" data-category="oils">
+            <h3>🫒 Cold Pressed Oil</h3>
             <p>1 L</p>
             <h3>₹180</h3>
             <p>Available: <span id="stock-oil">0</span></p>
             <p id="status-oil">Out of Stock</p>
-            <button onclick="addToCart('Oil', 180, 'oil')">
-                Add to Cart
-            </button>
+            <button onclick="addToCart('Oil',180,'oil')" disabled>Add to Cart</button>
         </div>
 
     </div>
 
+    <!-- Shopping Cart -->
     <section class="cart-section">
-
         <h2>🛒 Your Shopping Cart</h2>
-
-        <div id="cart-items">
-            Your cart is empty!
-        </div>
-
+        <div id="cart-items">Your cart is empty!</div>
         <h3>Total: ₹<span id="total">0</span></h3>
-
         <button onclick="checkout()">Place Order</button>
-
     </section>
 
 </main>
@@ -96,3 +152,4 @@
 
 </body>
 </html>
+

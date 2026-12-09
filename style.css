@@ -137,3 +137,30 @@ footer {
         flex-wrap: wrap;
     }
 }
+    .search-box {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 25px auto;
+    max-width: 500px;
+}
+
+.search-box input {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+.search-box input:focus {
+    outline: 2px solid #28744a;
+    border-color: #28744a;
+}
+.product-image {
+    width: 100%;
+    height: 160px;
+    object-fit: contain;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
