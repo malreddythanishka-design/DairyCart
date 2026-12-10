@@ -43,3 +43,16 @@
 | TC17 | Checkout with empty cart | Empty cart warning appears |
 | TC18 | Checkout with products | Order placed successfully message appears |
 | TC19 | After checkout | Cart becomes empty and stock resets |
+
+## DairyCart Testing - 10 December 2026
+
+| Test ID | Test Scenario | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| TC06 | Add Milk and Curd to cart | Correct quantities and total displayed | Correct | PASS |
+| TC07 | Refresh after adding products | Cart and stock remain saved | Correct | PASS |
+| TC08 | Clear Cart | Cart empties and stock is restored | Correct | PASS |
+| TC09 | Checkout | Cart empties and reduced stock remains saved | Correct | PASS |
+| TC10 | Search for Milk | Only Milk is displayed | Correct | PASS |
+| TC11 | Search for incorrect spelling | No products found message appears | Correct | PASS |
+| TC12 | Select Dairy category | Only dairy products are displayed | Correct | PASS |
+
