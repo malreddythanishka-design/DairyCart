@@ -183,6 +183,7 @@ function changeQuantity(id, change) {
 
         item.quantity++;
         product.stock--;
+
     } else if (change === -1) {
         item.quantity--;
         product.stock++;
@@ -236,7 +237,6 @@ function clearCart() {
 // CHECKOUT
 // ===============================
 
-
 function checkout() {
     let cartIds = Object.keys(cart);
 
@@ -254,6 +254,7 @@ function checkout() {
         orderTotal += item.price * item.quantity;
 
         orderItems.push({
+            id: id,
             name: item.name,
             price: item.price,
             quantity: item.quantity
@@ -265,13 +266,14 @@ function checkout() {
     let order = {
         orderNumber: orderCount,
         date: new Date().toLocaleString(),
+        timestamp: Date.now(),
+        cancelled: false,
         items: orderItems,
         total: orderTotal
     };
 
     orderHistory.unshift(order);
 
-    // Save order history
     saveOrders();
 
     // Empty cart
@@ -281,7 +283,6 @@ function checkout() {
 
     // RESTOCK AFTER EVERY 3 ORDERS
     if (orderCount % 3 === 0) {
-
         for (let id in products) {
             products[id].stock = products[id].originalStock;
             updateStock(id);
@@ -301,7 +302,6 @@ function checkout() {
 
     displayOrderHistory();
 }
-
 
 // ===============================
 // DISPLAY ORDER HISTORY
@@ -336,16 +336,88 @@ function displayOrderHistory() {
             `;
         });
 
+        let remaining = 60000 - (Date.now() - Number(order.timestamp || 0));
+
+        let cancelHTML = "";
+
+        if (order.cancelled) {
+            cancelHTML = `
+                <p class="order-cancelled">✖ Order Cancelled</p>
+            `;
+        } else if (order.timestamp && remaining > 0) {
+            cancelHTML = `
+                <p>Cancellation available for:
+                    <strong>${Math.ceil(remaining / 1000)} seconds</strong>
+                </p>
+
+                <button onclick="cancelOrder(${order.orderNumber})">
+                    Cancel Order
+                </button>
+            `;
+        } else {
+            cancelHTML = `
+                <span class="order-status">✓ Successful</span>
+            `;
+        }
+
         historyList.innerHTML += `
             <div class="order-card">
                 <h3>Order #${order.orderNumber}</h3>
                 <p><strong>Date:</strong> ${order.date}</p>
                 <ul>${itemHTML}</ul>
                 <h4>Total: ₹${order.total}</h4>
-                <p class="order-status">✓ Order Successful</p>
+                ${cancelHTML}
             </div>
         `;
     });
+}
+
+// ===============================
+// CANCEL ORDER WITHIN 1 MINUTE
+// ===============================
+
+function cancelOrder(orderNumber) {
+    let order = orderHistory.find(
+        o => o.orderNumber === orderNumber
+    );
+
+    if (!order || order.cancelled) return;
+
+    if (!order.timestamp || Date.now() - order.timestamp >= 60000) {
+        alert("Sorry! The cancellation time has expired.");
+        displayOrderHistory();
+        return;
+    }
+
+    if (!confirm("Are you sure you want to cancel this order?")) {
+        return;
+    }
+
+    // Restore purchased stock
+    order.items.forEach(function(item) {
+        let productId = item.id || Object.keys(products).find(
+            id => products[id].name === item.name
+        );
+
+        if (productId && products[productId]) {
+            products[productId].stock += item.quantity;
+
+            // Do not exceed original stock
+            if (products[productId].stock > products[productId].originalStock) {
+                products[productId].stock = products[productId].originalStock;
+            }
+
+            updateStock(productId);
+        }
+    });
+
+    order.cancelled = true;
+
+    saveStock();
+    saveOrders();
+    displayOrderHistory();
+
+    alert("Order cancelled successfully! Stock has been restored.");
 }
 
 // ===============================
@@ -373,6 +445,7 @@ function filterCategory(category) {
 
 function applyFilters() {
     let searchInput = document.getElementById("searchInput");
+
     let searchValue = searchInput
         ? searchInput.value.toLowerCase().trim()
         : "";
@@ -435,6 +508,7 @@ function sortProducts() {
         productCards.sort(function(a, b) {
             return Number(a.dataset.price) - Number(b.dataset.price);
         });
+
     } else if (sortValue === "high") {
         productCards.sort(function(a, b) {
             return Number(b.dataset.price) - Number(a.dataset.price);
@@ -459,3 +533,5 @@ for (let id in products) {
 updateCart();
 displayOrderHistory();
 
+// Refresh cancellation countdown every second
+setInterval(displayOrderHistory, 1000);

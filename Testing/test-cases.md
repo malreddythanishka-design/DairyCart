@@ -60,3 +60,5 @@
 | TC14 | Refresh after placing an order | Order History remains saved | Correct | PASS |
 | TC15 | Complete 3 orders | All products restock to original quantities | Correct | PASS |
 
+| TC16 | Cancel order within 60 seconds | Order cancelled and stock restored | Correct | PASS |
+| TC17 | Try cancellation after 60 seconds | Cancel button disappears | Correct | PASS |
