@@ -4,16 +4,16 @@
 // ===============================
 
 const products = {
-    milk:       { name: "Milk", price: 35, stock: 10, originalStock: 10 },
-    curd:       { name: "Curd", price: 40, stock: 8, originalStock: 8 },
-    butter:     { name: "Butter", price: 55, stock: 5, originalStock: 5 },
-    paneer:     { name: "Paneer", price: 90, stock: 12, originalStock: 12 },
-    cheese:     { name: "Cheese", price: 120, stock: 10, originalStock: 10 },
-    ghee:       { name: "Ghee", price: 280, stock: 6, originalStock: 6 },
-    lassi:      { name: "Lassi", price: 30, stock: 15, originalStock: 15 },
+    milk: { name: "Milk", price: 35, stock: 10, originalStock: 10 },
+    curd: { name: "Curd", price: 40, stock: 8, originalStock: 8 },
+    butter: { name: "Butter", price: 55, stock: 5, originalStock: 5 },
+    paneer: { name: "Paneer", price: 90, stock: 12, originalStock: 12 },
+    cheese: { name: "Cheese", price: 120, stock: 10, originalStock: 10 },
+    ghee: { name: "Ghee", price: 280, stock: 6, originalStock: 6 },
+    lassi: { name: "Lassi", price: 30, stock: 15, originalStock: 15 },
     buttermilk: { name: "Buttermilk", price: 25, stock: 20, originalStock: 20 },
-    yogurt:     { name: "Greek Yogurt", price: 100, stock: 8, originalStock: 8 },
-    oil:        { name: "Cold Pressed Oil", price: 180, stock: 10, originalStock: 10 }
+    yogurt: { name: "Greek Yogurt", price: 100, stock: 8, originalStock: 8 },
+    oil: { name: "Cold Pressed Oil", price: 180, stock: 10, originalStock: 10 }
 };
 
 // ===============================
@@ -23,6 +23,7 @@ const products = {
 let savedStock = JSON.parse(localStorage.getItem("dairyStock"));
 let cart = JSON.parse(localStorage.getItem("dairyCart")) || {};
 let orderCount = Number(localStorage.getItem("dairyOrderCount")) || 0;
+let orderHistory = JSON.parse(localStorage.getItem("dairyOrderHistory")) || [];
 
 if (savedStock) {
     for (let id in products) {
@@ -31,6 +32,10 @@ if (savedStock) {
         }
     }
 }
+
+// ===============================
+// SAVE DATA
+// ===============================
 
 function saveStock() {
     let stockData = {};
@@ -46,8 +51,13 @@ function saveCart() {
     localStorage.setItem("dairyCart", JSON.stringify(cart));
 }
 
+function saveOrders() {
+    localStorage.setItem("dairyOrderHistory", JSON.stringify(orderHistory));
+    localStorage.setItem("dairyOrderCount", orderCount);
+}
+
 // ===============================
-// ADD PRODUCT TO CART
+// ADD TO CART
 // ===============================
 
 function addToCart(name, price, id) {
@@ -67,7 +77,6 @@ function addToCart(name, price, id) {
     }
 
     cart[id].quantity++;
-
     product.stock--;
 
     saveStock();
@@ -78,7 +87,7 @@ function addToCart(name, price, id) {
 }
 
 // ===============================
-// UPDATE PRODUCT STOCK DISPLAY
+// UPDATE STOCK DISPLAY
 // ===============================
 
 function updateStock(id) {
@@ -93,10 +102,10 @@ function updateStock(id) {
 
     if (statusElement) {
         statusElement.textContent =
-            product.stock > 0 ? "Available" : "Out of Stock";
+            product.stock > 0 ? "In Stock" : "Out of Stock";
     }
 
-    let card = document.getElementById("stock-" + id)?.closest(".product");
+    let card = stockElement?.closest(".product");
 
     if (card) {
         let button = card.querySelector("button");
@@ -110,7 +119,7 @@ function updateStock(id) {
 }
 
 // ===============================
-// UPDATE CART DISPLAY
+// UPDATE CART
 // ===============================
 
 function updateCart() {
@@ -146,23 +155,18 @@ function updateCart() {
         }
 
         if (count === 0) {
-            cartItems.innerHTML = "<p>Your cart is empty.</p>";
+            cartItems.innerHTML = "<p>Your cart is empty!</p>";
         }
     }
 
-    if (totalElement) {
-        totalElement.textContent = total;
-    }
-
-    if (countElement) {
-        countElement.textContent = count;
-    }
+    if (totalElement) totalElement.textContent = total;
+    if (countElement) countElement.textContent = count;
 
     saveCart();
 }
 
 // ===============================
-// INCREASE / DECREASE QUANTITY
+// CHANGE QUANTITY
 // ===============================
 
 function changeQuantity(id, change) {
@@ -179,9 +183,7 @@ function changeQuantity(id, change) {
 
         item.quantity++;
         product.stock--;
-    }
-
-    if (change === -1) {
+    } else if (change === -1) {
         item.quantity--;
         product.stock++;
 
@@ -203,7 +205,7 @@ function changeQuantity(id, change) {
 
 function clearCart() {
     if (Object.keys(cart).length === 0) {
-        alert("Your cart is already empty.");
+        alert("Your cart is already empty!");
         return;
     }
 
@@ -231,23 +233,55 @@ function clearCart() {
 }
 
 // ===============================
-// CHECKOUT AND AUTOMATIC RESTOCK
+// CHECKOUT
 // ===============================
 
+
 function checkout() {
-    if (Object.keys(cart).length === 0) {
+    let cartIds = Object.keys(cart);
+
+    if (cartIds.length === 0) {
         alert("Your cart is empty!");
         return;
     }
 
+    let orderTotal = 0;
+    let orderItems = [];
+
+    for (let id of cartIds) {
+        let item = cart[id];
+
+        orderTotal += item.price * item.quantity;
+
+        orderItems.push({
+            name: item.name,
+            price: item.price,
+            quantity: item.quantity
+        });
+    }
+
     orderCount++;
 
-    localStorage.setItem("dairyOrderCount", orderCount);
+    let order = {
+        orderNumber: orderCount,
+        date: new Date().toLocaleString(),
+        items: orderItems,
+        total: orderTotal
+    };
 
+    orderHistory.unshift(order);
+
+    // Save order history
+    saveOrders();
+
+    // Empty cart
     cart = {};
+    saveCart();
+    updateCart();
 
-    // Restore all products after every 3 successful orders
+    // RESTOCK AFTER EVERY 3 ORDERS
     if (orderCount % 3 === 0) {
+
         for (let id in products) {
             products[id].stock = products[id].originalStock;
             updateStock(id);
@@ -255,28 +289,63 @@ function checkout() {
 
         saveStock();
 
-        saveCart();
+        alert("Order successful! All products have been restocked after 3 orders.");
 
-        updateCart();
-
+    } else {
         alert(
-            "Order placed successfully!\n\n" +
-            "You have completed 3 orders.\n" +
-            "All product stocks have been restocked!"
+            "Order successful! Order #" + orderCount +
+            "\nOrders remaining until restock: " +
+            (3 - (orderCount % 3))
         );
+    }
 
+    displayOrderHistory();
+}
+
+
+// ===============================
+// DISPLAY ORDER HISTORY
+// ===============================
+
+function displayOrderHistory() {
+    let historyList = document.getElementById("order-history-list");
+    let countDisplay = document.getElementById("order-count");
+
+    if (countDisplay) {
+        countDisplay.textContent = orderCount;
+    }
+
+    if (!historyList) return;
+
+    historyList.innerHTML = "";
+
+    if (orderHistory.length === 0) {
+        historyList.innerHTML = "<p>No orders placed yet.</p>";
         return;
     }
 
-    saveCart();
-    updateCart();
+    orderHistory.forEach(function(order) {
+        let itemHTML = "";
 
-    alert(
-        "Order placed successfully!\n\n" +
-        "Orders completed: " + orderCount + "\n" +
-        "Next automatic restock after " +
-        (3 - (orderCount % 3)) + " more order(s)."
-    );
+        order.items.forEach(function(item) {
+            itemHTML += `
+                <li>
+                    ${item.name} × ${item.quantity}
+                    — ₹${item.price * item.quantity}
+                </li>
+            `;
+        });
+
+        historyList.innerHTML += `
+            <div class="order-card">
+                <h3>Order #${order.orderNumber}</h3>
+                <p><strong>Date:</strong> ${order.date}</p>
+                <ul>${itemHTML}</ul>
+                <h4>Total: ₹${order.total}</h4>
+                <p class="order-status">✓ Order Successful</p>
+            </div>
+        `;
+    });
 }
 
 // ===============================
@@ -299,12 +368,14 @@ function filterCategory(category) {
 }
 
 // ===============================
-// SEARCH + CATEGORY FILTER
+// SEARCH AND FILTER
 // ===============================
 
 function applyFilters() {
     let searchInput = document.getElementById("searchInput");
-    let searchValue = searchInput ? searchInput.value.toLowerCase().trim() : "";
+    let searchValue = searchInput
+        ? searchInput.value.toLowerCase().trim()
+        : "";
 
     let productCards = document.querySelectorAll(".products .product");
     let visibleCount = 0;
@@ -331,7 +402,7 @@ function applyFilters() {
 }
 
 // ===============================
-// NO PRODUCTS FOUND MESSAGE
+// NO PRODUCTS FOUND
 // ===============================
 
 function showNoResults(count) {
@@ -344,7 +415,7 @@ function showNoResults(count) {
 }
 
 // ===============================
-// PRODUCT SORTING
+// SORT PRODUCTS
 // ===============================
 
 let originalProductOrder = Array.from(
@@ -378,7 +449,7 @@ function sortProducts() {
 }
 
 // ===============================
-// INITIALIZE DAIRYCART
+// INITIALIZE
 // ===============================
 
 for (let id in products) {
@@ -386,3 +457,5 @@ for (let id in products) {
 }
 
 updateCart();
+displayOrderHistory();
+

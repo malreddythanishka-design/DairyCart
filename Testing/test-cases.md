@@ -56,3 +56,7 @@
 | TC11 | Search for incorrect spelling | No products found message appears | Correct | PASS |
 | TC12 | Select Dairy category | Only dairy products are displayed | Correct | PASS |
 
+| TC13 | Place an order | Order appears in Order History | Correct | PASS |
+| TC14 | Refresh after placing an order | Order History remains saved | Correct | PASS |
+| TC15 | Complete 3 orders | All products restock to original quantities | Correct | PASS |
+
